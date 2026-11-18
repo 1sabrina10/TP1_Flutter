@@ -2,6 +2,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mes_taches/ecrans/liste_taches.dart';
+import 'package:mes_taches/modele/taches.dart';
+import 'package:mes_taches/widgets/tuile_tache.dart';
 
 void main() {
   testWidgets('cocher puis décocher une tâche met à jour le compteur', (
@@ -56,9 +58,7 @@ void main() {
 
     await tester.tap(find.text('Faites'));
     await tester.pump();
-    await tester.tap(
-      find.byType(Checkbox).first,
-    );
+    await tester.tap(find.byType(Checkbox).first);
     await tester.pump();
     expect(find.text('Installer Flutter'), findsNothing);
 
@@ -67,4 +67,51 @@ void main() {
     expect(find.text('Installer Flutter'), findsOneWidget);
     expect(find.text('6 à faire'), findsOneWidget);
   });
+
+  testWidgets('la tuile signale le retard avec une date fixe', (tester) async {
+    final tache = Tache(
+      id: 'a',
+      titre: 'X',
+      echeance: EcheanceDate(DateTime(2026, 12, 9)),
+    );
+
+    Future<Color?> couleurSousTitre(DateTime aujourdhui) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: TuileTache(
+              tache: tache,
+              aujourdhui: aujourdhui,
+              onCocher: () {},
+              onOuvrir: () {},
+            ),
+          ),
+        ),
+      );
+      return tester.widget<Text>(find.text('pour le 9/12')).style?.color;
+    }
+
+    expect(await couleurSousTitre(DateTime(2026, 12, 10)), isNotNull);
+    expect(await couleurSousTitre(DateTime(2026, 12, 9)), isNull);
+  });
+
+  testWidgets('la tuile barre le titre d\'une tâche faite', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: TuileTache(
+            tache: Tache(id: 'a', titre: 'X', faite: true),
+            aujourdhui: DateTime(2026, 12, 10),
+            onCocher: () {},
+            onOuvrir: () {},
+          ),
+        ),
+      ),
+    );
+    expect(
+      tester.widget<Text>(find.text('X')).style?.decoration,
+      TextDecoration.lineThrough,
+    );
+  });
+
 }

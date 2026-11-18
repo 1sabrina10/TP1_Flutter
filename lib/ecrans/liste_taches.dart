@@ -1,8 +1,10 @@
 import 'dart:convert';
+
 // ignore_for_file: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:mes_taches/donnees/exemples.dart';
 import 'package:mes_taches/modele/taches.dart';
+import 'package:mes_taches/widgets/tuile_tache.dart';
 
 enum Filtre { toutes, aFaire, faites }
 
@@ -33,6 +35,12 @@ class _ListeTachesState extends State<ListeTaches> {
     Filtre.faites => _taches.where((t) => t.faite).toList(),
   };
 
+  String get _messageVide => switch (_filtre) {
+    Filtre.toutes => 'Aucune tâche',
+    Filtre.aFaire => 'Aucune tâche à faire',
+    Filtre.faites => 'Aucune tâche faite',
+  };
+
   void _ajouter() {
     setState(() {
       _compteurId++;
@@ -53,6 +61,7 @@ class _ListeTachesState extends State<ListeTaches> {
   Widget build(BuildContext context) {
     final nbAFaire = aFaire(_taches).length;
     final visibles = _visibles;
+    final aujourdhui = DateTime.now();
 
     return Scaffold(
       appBar: AppBar(title: const Text('Mes tâches')),
@@ -76,21 +85,22 @@ class _ListeTachesState extends State<ListeTaches> {
             selected: {_filtre},
             onSelectionChanged: (s) => setState(() => _filtre = s.first),
           ),
+          const SizedBox(height: 8),
           Expanded(
-            child: ListView.builder(
-              itemCount: visibles.length,
-              itemBuilder: (context, index) {
-                final t = visibles[index];
-                return ListTile(
-                  leading: Checkbox(
-                    value: t.faite,
-                    onChanged: (_) => _cocher(t),
+            child: visibles.isEmpty
+                ? Center(child: Text(_messageVide))
+                : ListView.builder(
+                    itemCount: visibles.length,
+                    itemBuilder: (context, index) {
+                      final t = visibles[index];
+                      return TuileTache(
+                        tache: t,
+                        aujourdhui: aujourdhui,
+                        onCocher: () => _cocher(t),
+                        onOuvrir: () {},
+                      );
+                    },
                   ),
-                  title: Text(t.titre),
-                  subtitle: Text(t.priorite.libelle),
-                );
-              },
-            ),
           ),
         ],
       ),
