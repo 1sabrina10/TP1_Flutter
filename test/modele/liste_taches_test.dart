@@ -114,4 +114,28 @@ void main() {
     );
   });
 
+  testWidgets('message centré quand le filtre ne retient aucune tâche', (
+    tester,
+  ) async {
+    await tester.pumpWidget(const MaterialApp(home: ListeTaches()));
+
+    await tester.tap(find.text('Faites'));
+    await tester.pump();
+    await tester.tap(find.byType(Checkbox).first);
+    await tester.pump();
+
+    expect(find.text('Aucune tâche faite'), findsOneWidget);
+  });
+
+  for (final largeur in [360.0, 600.0, 1280.0]) {
+    testWidgets('aucun débordement à ${largeur.toInt()} px', (tester) async {
+      tester.view.physicalSize = Size(largeur, 800);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+
+      await tester.pumpWidget(const MaterialApp(home: ListeTaches()));
+
+      expect(tester.takeException(), isNull);
+    });
+  }
 }
