@@ -19,4 +19,52 @@ void main() {
     await tester.pump();
     expect(find.text('5 à faire'), findsOneWidget);
   });
+
+  testWidgets('le filtre Faites ne montre que les tâches faites', (
+    tester,
+  ) async {
+    await tester.pumpWidget(const MaterialApp(home: ListeTaches()));
+
+    await tester.tap(find.text('Faites'));
+    await tester.pump();
+
+    expect(find.text('Installer Flutter'), findsOneWidget);
+    expect(find.text('Relire le CM 01'), findsNothing);
+    expect(find.text('5 à faire'), findsOneWidget);
+  });
+
+  testWidgets('avec le filtre À faire, cocher une tâche la fait disparaître', (
+    tester,
+  ) async {
+    await tester.pumpWidget(const MaterialApp(home: ListeTaches()));
+
+    await tester.tap(find.text('À faire'));
+    await tester.pump();
+    expect(find.text('Relire le CM 01'), findsOneWidget);
+
+    await tester.tap(find.byType(Checkbox).first);
+    await tester.pump();
+
+    expect(find.text('Relire le CM 01'), findsNothing);
+    expect(find.text('4 à faire'), findsOneWidget);
+  });
+
+  testWidgets('décocher depuis Faites la fait réapparaître dans À faire', (
+    tester,
+  ) async {
+    await tester.pumpWidget(const MaterialApp(home: ListeTaches()));
+
+    await tester.tap(find.text('Faites'));
+    await tester.pump();
+    await tester.tap(
+      find.byType(Checkbox).first,
+    );
+    await tester.pump();
+    expect(find.text('Installer Flutter'), findsNothing);
+
+    await tester.tap(find.text('À faire'));
+    await tester.pump();
+    expect(find.text('Installer Flutter'), findsOneWidget);
+    expect(find.text('6 à faire'), findsOneWidget);
+  });
 }

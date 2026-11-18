@@ -1,9 +1,10 @@
 import 'dart:convert';
-
 // ignore_for_file: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:mes_taches/donnees/exemples.dart';
 import 'package:mes_taches/modele/taches.dart';
+
+enum Filtre { toutes, aFaire, faites }
 
 class ListeTaches extends StatefulWidget {
   const ListeTaches({super.key});
@@ -14,6 +15,7 @@ class ListeTaches extends StatefulWidget {
 
 class _ListeTachesState extends State<ListeTaches> {
   late List<Tache> _taches;
+  Filtre _filtre = Filtre.toutes;
   int _compteurId = 0;
 
   @override
@@ -24,6 +26,12 @@ class _ListeTachesState extends State<ListeTaches> {
       for (final j in liste) tacheDepuisJson(j as Map<String, Object?>),
     ];
   }
+
+  List<Tache> get _visibles => switch (_filtre) {
+    Filtre.toutes => _taches,
+    Filtre.aFaire => _taches.where((t) => !t.faite).toList(),
+    Filtre.faites => _taches.where((t) => t.faite).toList(),
+  };
 
   void _ajouter() {
     setState(() {
@@ -44,6 +52,7 @@ class _ListeTachesState extends State<ListeTaches> {
   @override
   Widget build(BuildContext context) {
     final nbAFaire = aFaire(_taches).length;
+    final visibles = _visibles;
 
     return Scaffold(
       appBar: AppBar(title: const Text('Mes tâches')),
@@ -58,11 +67,20 @@ class _ListeTachesState extends State<ListeTaches> {
             padding: const EdgeInsets.all(16),
             child: Text('$nbAFaire à faire'),
           ),
+          SegmentedButton<Filtre>(
+            segments: const [
+              ButtonSegment(value: Filtre.toutes, label: Text('Toutes')),
+              ButtonSegment(value: Filtre.aFaire, label: Text('À faire')),
+              ButtonSegment(value: Filtre.faites, label: Text('Faites')),
+            ],
+            selected: {_filtre},
+            onSelectionChanged: (s) => setState(() => _filtre = s.first),
+          ),
           Expanded(
             child: ListView.builder(
-              itemCount: _taches.length,
+              itemCount: visibles.length,
               itemBuilder: (context, index) {
-                final t = _taches[index];
+                final t = visibles[index];
                 return ListTile(
                   leading: Checkbox(
                     value: t.faite,
