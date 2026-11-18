@@ -1,0 +1,69 @@
+import 'dart:convert';
+// ignore_for_file: deprecated_member_use
+import 'package:flutter/material.dart';
+import 'package:mes_taches/donnees/exemples.dart';
+import 'package:mes_taches/modele/taches.dart';
+
+class ListeTaches extends StatefulWidget {
+  const ListeTaches({super.key});
+
+  @override
+  State<ListeTaches> createState() => _ListeTachesState();
+}
+
+class _ListeTachesState extends State<ListeTaches> {
+  late List<Tache> _taches;
+  int _compteurId = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    final liste = jsonDecode(tachesExempleJson) as List<dynamic>;
+    _taches = [
+      for (final j in liste) tacheDepuisJson(j as Map<String, Object?>),
+    ];
+  }
+
+  void _ajouter() {
+    setState(() {
+      _compteurId++;
+      _taches.add(
+        Tache(id: 'ajout-$_compteurId', titre: 'Tâche d\'exemple $_compteurId'),
+      );
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final nbAFaire = aFaire(_taches).length;
+
+    return Scaffold(
+      appBar: AppBar(title: const Text('Mes tâches')),
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: _ajouter,
+        icon: const Icon(Icons.add),
+        label: const Text('Ajouter'),
+      ),
+      body: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.all(16),
+            child: Text('$nbAFaire à faire'),
+          ),
+          Expanded(
+            child: ListView.builder(
+              itemCount: _taches.length,
+              itemBuilder: (context, index) {
+                final t = _taches[index];
+                return ListTile(
+                  title: Text(t.titre),
+                  subtitle: Text(t.priorite.libelle),
+                );
+              },
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
