@@ -1,4 +1,5 @@
 import 'dart:convert';
+
 // ignore_for_file: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:mes_taches/donnees/exemples.dart';
@@ -33,6 +34,13 @@ class _ListeTachesState extends State<ListeTaches> {
     });
   }
 
+  void _cocher(Tache tache) {
+    final i = _taches.indexWhere((t) => t.id == tache.id);
+    setState(() {
+      _taches[i] = tache.copierAvec(faite: !tache.faite);
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     final nbAFaire = aFaire(_taches).length;
@@ -56,6 +64,10 @@ class _ListeTachesState extends State<ListeTaches> {
               itemBuilder: (context, index) {
                 final t = _taches[index];
                 return ListTile(
+                  leading: Checkbox(
+                    value: t.faite,
+                    onChanged: (_) => _cocher(t),
+                  ),
                   title: Text(t.titre),
                   subtitle: Text(t.priorite.libelle),
                 );
